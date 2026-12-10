@@ -3,6 +3,7 @@ name: Docker build
 on:
   push:
     branches: [main]
+    paths-ignore: ['signatures/**']
 
 permissions:
   contents: read

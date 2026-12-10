@@ -3,7 +3,7 @@
 	"version": "1.0.1",
 	"description": "virgoOS Fleet",
 	"author": "univrs",
-	"license": "UNLICENSED",
+	"license": "SEE LICENSE IN LICENSE",
 	"main": "index.js",
 	"scripts": {
 		"test": "node --test"
