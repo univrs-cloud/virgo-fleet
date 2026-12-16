@@ -31,6 +31,7 @@ class NodeModule {
 	#appUpdateJobsByNodeId = new Map();
 	#storageByNodeId = new Map();
 	#upsByNodeId = new Map();
+	#rebootRequiredByNodeId = new Map();
 	#peersByNodeId = new Map();
 	#machineIdByNodeId = new Map();
 	#nodeIdByMachineId = new Map();
@@ -117,6 +118,10 @@ class NodeModule {
 
 	getNodeUps(nodeId) {
 		return this.#upsByNodeId.get(nodeId) ?? null;
+	}
+
+	isNodeRebootRequired(nodeId) {
+		return this.#rebootRequiredByNodeId.get(nodeId) ?? false;
 	}
 
 	getNodePeers(nodeId) {
@@ -305,6 +310,10 @@ class NodeModule {
 
 					this.#broadcastNodesUpdated(socket.data.nodeId, 'Error broadcasting node ups:');
 				});
+				socket.on('node:rebootRequired', (rebootRequired) => {
+					this.#rebootRequiredByNodeId.set(socket.data.nodeId, rebootRequired === true);
+					this.#broadcastNodesUpdated(socket.data.nodeId, 'Error broadcasting node reboot required:');
+				});
 				socket.on('node:peers', async ({ selfId, peers } = {}) => {
 					if (selfId) {
 						const previousMachineId = this.#machineIdByNodeId.get(socket.data.nodeId);
@@ -357,6 +366,7 @@ class NodeModule {
 					this.#appUpdateJobsByNodeId.delete(nodeId);
 					this.#storageByNodeId.delete(nodeId);
 					this.#upsByNodeId.delete(nodeId);
+					this.#rebootRequiredByNodeId.delete(nodeId);
 					this.#capabilitiesByNodeId.delete(nodeId);
 					this.#onFleetZoneByNodeId.delete(nodeId);
 					disconnectNodeClients(nodeId);
