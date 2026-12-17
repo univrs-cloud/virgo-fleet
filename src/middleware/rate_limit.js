@@ -1,4 +1,4 @@
-import rateLimit, { ipKeyGenerator, MemoryStore } from 'express-rate-limit';
+import { ipKeyGenerator, MemoryStore, rateLimit } from 'express-rate-limit';
 import { getRequestClientContext, getSocketClientContext } from '../utils/client_context.js';
 
 const AUTH_ATTEMPT_LIMIT = 20;
