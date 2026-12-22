@@ -375,6 +375,11 @@ const onConnection = (socket, module) => {
 			if (!socket.isAuthenticated) {
 				return;
 			}
+			if (typeof config.nodeId !== 'string') {
+				ack({ status: 'failed', message: 'nodeId is required.' });
+				return;
+			}
+
 			const owner = await DataService.isNodeOwner(socket.userId, config.nodeId);
 			const groupManager = await DataService.isGroupManager(socket.userId, config.groupId);
 			if (!owner || !groupManager) {
@@ -408,6 +413,11 @@ const onConnection = (socket, module) => {
 			if (!socket.isAuthenticated) {
 				return;
 			}
+			if (typeof config.nodeId !== 'string') {
+				ack({ status: 'failed', message: 'nodeId is required.' });
+				return;
+			}
+			
 			const owner = await DataService.isNodeOwner(socket.userId, config.nodeId);
 			const groupManager = await DataService.isGroupManager(socket.userId, config.groupId);
 			// Either stakeholder can un-share: the node owner (it's their node) or a group manager
