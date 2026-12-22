@@ -345,13 +345,17 @@ class DataService {
 		if (!token) {
 			return null;
 		}
-		return Session.findOne({
+		const session = await Session.findOne({
 			where: {
 				token,
 				expiresAt: { [Op.gt]: new Date() }
 			},
 			include: [User]
 		});
+		if (session?.mfaState === 'setup_required' && session.User?.totpEnabledAt) {
+			session.mfaState = 'challenge_required';
+		}
+		return session;
 	}
 
 	static async deleteSession(token) {
