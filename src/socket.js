@@ -22,6 +22,22 @@ const isSameOrigin = (request) => {
 	}
 };
 
+const guardListeners = (socket, next) => {
+	const addListener = socket.on.bind(socket);
+	socket.on = (event, listener) => {
+		const guarded = async (...args) => {
+			try {
+				await listener.apply(socket, args);
+			} catch (error) {
+				console.error(`[socket] ${event} failed on ${socket.nsp.name}: ${error?.message}`);
+			}
+		};
+		guarded.listener = listener;
+		return addListener(event, guarded);
+	};
+	next();
+};
+
 const initializeSocket = (server) => {
 	if (io) {
 		throw new Error('Socket.IO already initialized');
@@ -33,6 +49,7 @@ const initializeSocket = (server) => {
 		cleanupEmptyChildNamespaces: true,
 		allowRequest: (request, callback) => { callback(null, isSameOrigin(request)); }
 	});
+	io.on('new_namespace', (namespace) => { namespace.use(guardListeners); });
 
 	return io;
 };
