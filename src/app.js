@@ -8,6 +8,7 @@ import error404Handler from './middleware/error_404_handler.js';
 import errorHandler from './middleware/error_handler.js';
 import frameAncestorsHandler from './middleware/frame_ancestors_handler.js';
 import ownOriginHandler from './middleware/own_origin_handler.js';
+import sameOriginHandler from './middleware/same_origin_handler.js';
 import { authRateLimiter, biometricOptionsRateLimiter, messageRateLimiter, webauthnOptionsRateLimiter } from './middleware/rate_limit.js';
 
 function createApp() {
@@ -25,6 +26,7 @@ function createApp() {
 	}));
 	app.use(helmet({ contentSecurityPolicy: false }));
 	app.use(frameAncestorsHandler);
+	app.use(['/auth', '/push'], sameOriginHandler);
 	app.use(express.json());
 	// Throttle the credential endpoints to blunt brute-force / credential-stuffing.
 	app.use(['/auth/login', '/auth/signup', '/auth/verify', '/auth/password', '/auth/mfa/verify', '/auth/mfa/setup/verify', '/auth/mfa/authenticator', '/auth/mfa/recovery-codes', '/auth/webauthn/verify', '/auth/biometric/verify'], authRateLimiter);
