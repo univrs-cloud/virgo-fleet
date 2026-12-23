@@ -170,6 +170,7 @@ const emitNodes = async (socket, module) => {
 				storage: module.getNodeStorage(node.nodeId),
 				ups: module.getNodeUps(node.nodeId),
 				rebootRequired: module.isNodeRebootRequired(node.nodeId),
+				holdsVirtualIp: module.isNodeHoldingVirtualIp(node.nodeId),
 				clusterId: clusterIdByNodeId.get(node.nodeId) || null,
 				connectivity: buildConnectivitySegments({
 					events: eventsByNodeId.get(node.nodeId) || [],

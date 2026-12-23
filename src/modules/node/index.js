@@ -32,6 +32,7 @@ class NodeModule {
 	#storageByNodeId = new Map();
 	#upsByNodeId = new Map();
 	#rebootRequiredByNodeId = new Map();
+	#holdsVirtualIpByNodeId = new Map();
 	#peersByNodeId = new Map();
 	#machineIdByNodeId = new Map();
 	#nodeIdByMachineId = new Map();
@@ -122,6 +123,10 @@ class NodeModule {
 
 	isNodeRebootRequired(nodeId) {
 		return this.#rebootRequiredByNodeId.get(nodeId) ?? false;
+	}
+
+	isNodeHoldingVirtualIp(nodeId) {
+		return this.#holdsVirtualIpByNodeId.get(nodeId) ?? false;
 	}
 
 	getNodePeers(nodeId) {
@@ -314,6 +319,10 @@ class NodeModule {
 					this.#rebootRequiredByNodeId.set(socket.data.nodeId, rebootRequired === true);
 					this.#broadcastNodesUpdated(socket.data.nodeId, 'Error broadcasting node reboot required:');
 				});
+				socket.on('node:holdsVirtualIp', (holdsVirtualIp) => {
+					this.#holdsVirtualIpByNodeId.set(socket.data.nodeId, holdsVirtualIp === true);
+					this.#broadcastNodesUpdated(socket.data.nodeId, 'Error broadcasting node virtual IP:');
+				});
 				socket.on('node:peers', async ({ selfId, peers } = {}) => {
 					if (selfId) {
 						const previousMachineId = this.#machineIdByNodeId.get(socket.data.nodeId);
@@ -367,6 +376,7 @@ class NodeModule {
 					this.#storageByNodeId.delete(nodeId);
 					this.#upsByNodeId.delete(nodeId);
 					this.#rebootRequiredByNodeId.delete(nodeId);
+					this.#holdsVirtualIpByNodeId.delete(nodeId);
 					this.#capabilitiesByNodeId.delete(nodeId);
 					this.#onFleetZoneByNodeId.delete(nodeId);
 					disconnectNodeClients(nodeId);
