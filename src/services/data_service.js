@@ -1227,6 +1227,7 @@ class DataService {
 		return {
 			nodeId: plain.nodeId,
 			name: plain.name,
+			domainName: plain.domainName,
 			users: (plain.Users || []).map((user) => {
 				return {
 					email: user.email,

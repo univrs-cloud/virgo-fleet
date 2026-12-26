@@ -1,6 +1,7 @@
 import { randomUUID } from 'crypto';
 import DataService from '../../services/data_service.js';
 import DomainService from '../../services/domain_service.js';
+import { sendNodeInviteEmail } from '../../emails/node_invite.js';
 import { normalizeEmail } from '../../utils/email.js';
 import { buildConnectivitySegments } from '../../utils/connectivity.js';
 import { disconnectNodeUser, revokeStaleNodeAccess } from '../../utils/node_proxy.js';
@@ -231,6 +232,21 @@ const register = (module) => {
 	});
 };
 
+const notifyInvitee = async ({ invitee, inviterId, nodeId }) => {
+	const [inviter, node] = await Promise.all([
+		DataService.getUserById(inviterId),
+		DataService.listNodeMembers(nodeId)
+	]);
+	await sendNodeInviteEmail({
+		to: invitee.email,
+		name: invitee.name,
+		inviterName: inviter.name,
+		inviterEmail: inviter.email,
+		hostname: node.name,
+		domainName: node.domainName
+	});
+};
+
 const onConnection = (socket, module) => {
 	if (socket.data?.role === 'node') {
 		return;
@@ -283,6 +299,8 @@ const onConnection = (socket, module) => {
 			const affected = await DataService.listNodeMemberUserIds(nodeId);
 			module.eventEmitter.emit('nodes:updated', { userIds: affected });
 			ack({ status: 'succeeded' });
+			notifyInvitee({ invitee, inviterId: socket.userId, nodeId })
+				.catch((error) => { console.error(`[node] invite email failed for ${nodeId}: ${error.message}`); });
 		} catch (error) {
 			ack({ status: 'failed', message: error.message });
 		}
